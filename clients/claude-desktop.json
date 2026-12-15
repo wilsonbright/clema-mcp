@@ -2,11 +2,11 @@
   "mcpServers": {
     "clema": {
       "command": "npx",
-      "args": [
-        "-y",
-        "mcp-remote",
-        "https://mcp.clema.ai/mcp"
-      ]
+      "args": ["-y", "mcp-remote", "https://mcp.clema.ai/mcp"]
+    },
+    "clema-public-data": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://public-datasource-mcp.clema.ai/mcp"]
     }
   }
 }

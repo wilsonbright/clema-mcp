@@ -2,6 +2,9 @@
   "mcpServers": {
     "clema": {
       "url": "https://mcp.clema.ai/mcp"
+    },
+    "clema-public-data": {
+      "url": "https://public-datasource-mcp.clema.ai/mcp"
     }
   }
 }

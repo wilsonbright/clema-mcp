@@ -6,12 +6,113 @@
 
 <p align="center">
   <a href="https://registry.modelcontextprotocol.io/v0/servers?search=ai.clema"><img src="https://img.shields.io/badge/MCP%20Registry-ai.clema%2Fmcp-EE8D46?style=for-the-badge" alt="Official MCP Registry: ai.clema/mcp" /></a>
+  <a href="https://clema.ai/mcp"><img src="https://img.shields.io/badge/public%20data%20MCP-no%20sign--in-EE8D46?style=for-the-badge" alt="Public Datasource MCP: no sign-in" /></a>
   <a href="https://clema.ai/docs/mcp"><img src="https://img.shields.io/badge/docs-clema.ai-2C2C2C?style=for-the-badge" alt="Docs" /></a>
   <br/>
   <img src="https://img.shields.io/badge/transport-Streamable%20HTTP-555?style=flat-square" alt="Streamable HTTP" />
-  <img src="https://img.shields.io/badge/auth-OAuth%202.1-555?style=flat-square" alt="OAuth 2.1" />
-  <img src="https://img.shields.io/badge/tools-9-555?style=flat-square" alt="9 tools" />
+  <img src="https://img.shields.io/badge/servers-2-555?style=flat-square" alt="2 servers" />
+  <img src="https://img.shields.io/badge/public%20datasets-12-555?style=flat-square" alt="12 public datasets" />
+  <img src="https://img.shields.io/badge/public%20server-read--only-555?style=flat-square" alt="Public server is read-only" />
 </p>
+
+**Two hosted MCP servers for U.S. higher education data.** One is open to anyone with no sign-in and covers 12 public education and labor datasets. The other connects to your Clema account and works your institutional research request queue.
+
+| | [Public Datasource MCP](#public-datasource-mcp-no-sign-in) | [Clema app MCP](#clema-app-mcp) |
+|---|---|---|
+| URL | `https://public-datasource-mcp.clema.ai/mcp` | `https://mcp.clema.ai/mcp` |
+| Sign-in | None | OAuth 2.1 (sign in to Clema in the browser) |
+| Plan | None needed | Paid Clema plan (free trial available) |
+| Tools | 5: `list_datasources`, `search_catalog`, `get_table_details`, `run_sql`, `ask` | 9: five for data requests (tickets), four for IPEDS and College Scorecard |
+| Datasets | 12: IPEDS, College Scorecard, Clery campus crime, EADA, PSEO, Pell, CDR, DAPIP, PPD, BLS OEWS, plus two synthetic demo sets | 2: IPEDS and College Scorecard |
+| Writes anything? | No. Read-only `SELECT` only | Two tools create or update data requests |
+| Best for | Anyone asking questions of public federal data: IR analysts, enrollment teams, counselors, journalists, researchers | IR and IE teams that run their request queue in Clema |
+
+You can connect both at once. Every config in this repo gives them different names: `clema-public-data` and `clema`.
+
+---
+
+## Public Datasource MCP (no sign-in)
+
+```
+https://public-datasource-mcp.clema.ai/mcp
+```
+
+Paste that URL into any MCP client. No account, no API key, no OAuth prompt. Every query is read-only.
+
+### Install
+
+| Client | How |
+|--------|-----|
+| **Claude Code** | `claude mcp add --transport http clema-public-data https://public-datasource-mcp.clema.ai/mcp` |
+| **Claude.ai / Claude Desktop** | Settings → Connectors → Add custom connector → `https://public-datasource-mcp.clema.ai/mcp` (no authentication) |
+| **ChatGPT** | Settings → Connectors (developer mode) → Add → `https://public-datasource-mcp.clema.ai/mcp`, no authentication |
+| **Codex** | `codex mcp add clema-public-data --url https://public-datasource-mcp.clema.ai/mcp` (no login step) |
+| **Cursor** | Copy the `clema-public-data` entry from [`clients/cursor.json`](clients/cursor.json) into `.cursor/mcp.json` |
+| **VS Code (Copilot)** | Copy the `clema-public-data` entry from [`clients/vscode.json`](clients/vscode.json) into `.vscode/mcp.json` |
+| **Windsurf** | Copy the `clema-public-data` entry from [`clients/windsurf.json`](clients/windsurf.json) into `~/.codeium/windsurf/mcp_config.json` |
+| **Gemini CLI** | `gemini mcp add --transport http clema-public-data https://public-datasource-mcp.clema.ai/mcp` |
+| **Clients without remote HTTP** | [`clients/claude-desktop.json`](clients/claude-desktop.json) bridges through `mcp-remote` |
+
+The Claude Code plugin (see [Install the app server](#install-the-app-server)) reads this repo's [`.mcp.json`](.mcp.json), which lists both servers.
+
+### Tools
+
+| Tool | What it does |
+|------|--------------|
+| `list_datasources` | The 12 datasets and their ids. Call it first to pick a `datasource`. |
+| `search_catalog` | Find tables and columns in one dataset by meaning (text search for the two synthetic sets). |
+| `get_table_details` | Columns, joins and example queries for one table. |
+| `run_sql` | One read-only `SELECT` or `WITH` statement. Writes and DDL are rejected; results are row-limited. |
+| `ask` | A plain-English question in, SQL and rows out. |
+
+### Datasets
+
+| id | Dataset | What it holds | Notes |
+|----|---------|---------------|-------|
+| `ipeds` | IPEDS | NCES survey of every Title IV college: enrollment, completions, admissions, graduation rates, aid and net price, finance, staff. | Data years 2012 to 2025; the 2025 wave is partial and fall enrollment runs through 2024. [clema.ai/mcp/ipeds](https://clema.ai/mcp/ipeds) |
+| `score_card` | College Scorecard | Department of Education outcomes: costs, net price, debt, repayment, completion and graduate earnings. | Institution file 1996 to 2025; field-of-study file 2014 to 2021. [clema.ai/mcp/score_card](https://clema.ai/mcp/score_card) |
+| `campus_crime` | Campus Safety and Security (Clery Act) | Criminal offenses, arrests, disciplinary referrals, VAWA offenses, hate crimes and residence-hall fires by campus and location. | Offense counts populated 2010 to 2024. [clema.ai/mcp/campus_crime](https://clema.ai/mcp/campus_crime) |
+| `eada` | Equity in Athletics (EADA) | Team participation, revenues, expenses and coaching by sport and gender. | AY 2002-03 to AY 2024-25. [clema.ai/mcp/eada](https://clema.ai/mcp/eada) |
+| `pseo` | Post-Secondary Employment Outcomes | Census earnings percentiles and employment flows of graduates by institution, degree level and field of study. | Partner institutions in 32 states; graduation cohorts 2001 to 2019. [clema.ai/mcp/pseo](https://clema.ai/mcp/pseo) |
+| `pell` | Pell Grants | Federal Student Aid grant and loan volume: recipients and dollars by institution and quarter. | Award years 1999-2000 to 2025-26. [clema.ai/mcp/pell](https://clema.ai/mcp/pell) |
+| `cdr` | Cohort Default Rates | Federal student-loan default rates by institution and cohort year. | Three-year rates FY2009 to FY2022; two-year rates FY1992 to FY2011. [clema.ai/mcp/cdr](https://clema.ai/mcp/cdr) |
+| `dapip` | Accredited Institutions (DAPIP) | Institutions and locations, accrediting agencies, and accreditation actions such as grants, renewals, probation and withdrawals. | Current snapshot, action history through 2026-02-11. [clema.ai/mcp/dapip](https://clema.ai/mcp/dapip) |
+| `ppd` | Program Performance Data (PPD) | Program-level accountability file: earnings, debt and outcome measures per institution, credential level and 4-digit CIP. | One release, PPD:2026. [clema.ai/mcp/ppd](https://clema.ai/mcp/ppd) |
+| `bls_oews` | BLS Occupational Wages (OEWS) | Employment and wage estimates by SOC occupation, industry and geography (national, state, metro), plus the NCES CIP-to-SOC crosswalk. | One release, May 2025. [clema.ai/mcp/bls_oews](https://clema.ai/mcp/bls_oews) |
+| `synth_private_data` | Synthetic institution data | Synthetic student-information-system, LMS, aid and finance data for demos and testing. | Synthetic. Not real students. [clema.ai/mcp/synth_private_data](https://clema.ai/mcp/synth_private_data) |
+| `scc_cohort` | SCC Cohort | Synthetic student cohort tracking data, term by term. | Synthetic. Not real students. [clema.ai/mcp/scc_cohort](https://clema.ai/mcp/scc_cohort) |
+
+### What you can ask
+
+**Institutional research**
+- *"Compare our six-year graduation rate with five peer public universities."* (IPEDS)
+- *"Which of our programs fall below the earnings benchmark in the PPD file?"* (PPD)
+- *"How has our Pell recipient count changed over the last ten award years?"* (Pell)
+
+**Enrollment and admissions**
+- *"Which colleges in our state award the most nursing bachelor's degrees each year?"* (IPEDS completions)
+- *"Show admission rate and average net price by income band for colleges like ours."* (College Scorecard)
+
+**Counselors and advisors**
+- *"What do computer science graduates in Texas earn one and five years after graduating?"* (PSEO)
+- *"Is this college accredited, and by which agency?"* (DAPIP)
+- *"What do registered nurses earn in the Columbus, Ohio metro, and which programs lead to the job?"* (BLS OEWS with the CIP-to-SOC crosswalk)
+
+**Journalists and researchers**
+- *"Which colleges reported the most VAWA offenses in the latest Clery year?"* (Campus crime)
+- *"How do men's and women's athletics expenses compare across Division I schools?"* (EADA)
+- *"Which schools had three-year default rates above 20 percent in the latest cohort?"* (CDR)
+
+### Limits
+
+- Public data only. Nothing from your own institution's systems is in this server.
+- `synth_private_data` and `scc_cohort` are synthetic demo data. Do not quote them as facts about any real college or student.
+- Each dataset lags its federal release by a different amount. Check the data year in every answer; [clema.ai/mcp](https://clema.ai/mcp) has per-dataset notes.
+- BLS OEWS and PPD each hold a single release, so they give a snapshot, not a trend.
+
+---
+
+## Clema app MCP
 
 **Your AI client works the institutional research request queue and answers from IPEDS and College Scorecard.**
 
@@ -27,7 +128,7 @@ Paste that URL into Claude, ChatGPT, Cursor, Codex, VS Code or any MCP client. S
 claude mcp add --transport http clema https://mcp.clema.ai/mcp
 ```
 
-or as a plugin, with the Clema skill included:
+or as a plugin, which adds both servers and the Clema skill:
 
 ```
 /plugin marketplace add wilsonbright/clema-mcp
@@ -40,17 +141,16 @@ or as a plugin, with the Clema skill included:
 codex mcp add clema --url https://mcp.clema.ai/mcp && codex mcp login clema
 ```
 
-More clients in [Install](#install).
+More clients in [Install the app server](#install-the-app-server).
 
 > Needs a paid Clema plan. You can start with a free trial at [app.clema.ai/sign-up](https://app.clema.ai/sign-up?ref=github-mcp).
 
----
 
 Institutional research offices run on requests. A dean wants retention by college, a provost wants peer graduation rates for a board deck, someone needs an enrollment number by Friday. The requests live in one place, the federal data in another, and the analyst stitches them together.
 
 [Clema](https://clema.ai) is an AI analyst for IR and IE teams in U.S. higher education. This MCP server puts two parts of it inside the AI client you already use: the data request queue, and the public IPEDS and College Scorecard datasets.
 
-## What you can ask
+### What you can ask the app server
 
 **Triage your inbox.** *"What data requests are assigned to me, and which are due this week?"* `tickets_list` filtered to your inbox, then `ticket_details` on the urgent ones.
 
@@ -62,9 +162,9 @@ Institutional research offices run on requests. A dean wants retention by colleg
 
 **Check program outcomes.** *"What do graduates of our nursing program earn?"* College Scorecard tables through `data_tables` and `data_query`.
 
-## Tools
+### App server tools
 
-### Data requests (tickets)
+#### Data requests (tickets)
 
 | Tool | What it does | Changes anything? |
 |------|--------------|-------------------|
@@ -74,7 +174,7 @@ Institutional research offices run on requests. A dean wants retention by colleg
 | `create_ticket` | Raise a new data request with IR. Does not set priority or assignee. | **Yes** |
 | `update_ticket_settings` | Close or reopen, change priority or assignee, under the same role rules as the Clema app. Nothing changes if any part isn't allowed. | **Yes** |
 
-### IPEDS and College Scorecard
+#### IPEDS and College Scorecard
 
 | Tool | What it does | Changes anything? |
 |------|--------------|-------------------|
@@ -85,11 +185,11 @@ Institutional research offices run on requests. A dean wants retention by colleg
 
 Every tool carries `readOnlyHint` / `destructiveHint` annotations, so clients can ask before the two write tools run. No tool deletes anything.
 
-## Roles
+### Roles
 
 The server follows the Clema app's rules. Owners and admins can assign a request to any owner, admin or member. Members can assign only to themselves. Data Requesters cannot use tickets. Reopening a request assigns it to whoever reopened it. Teammates are returned by name and role, never by email.
 
-## Install
+### Install the app server
 
 The server is remote: nothing to download, run or update.
 
@@ -108,24 +208,29 @@ The server is remote: nothing to download, run or update.
 
 OAuth is discovered from `https://mcp.clema.ai/.well-known/oauth-protected-resource/mcp` (PKCE, dynamic client registration).
 
-## Honest limits
+### Honest limits
 
-- Needs a paid Clema plan (free trial available). There is no anonymous access.
-- The federal data tools cover IPEDS and College Scorecard. Your own institution's systems are not exposed through this server.
+- Needs a paid Clema plan (free trial available). There is no anonymous access to this server; for public data without sign-in, use the [Public Datasource MCP](#public-datasource-mcp-no-sign-in).
+- The app server's federal data tools cover IPEDS and College Scorecard; the other ten datasets are on the Public Datasource MCP. Your own institution's systems are not exposed through this server.
 - `ticket_details` does not return conversation messages.
-- The server is hosted by Clema and is not open source. This repository holds the public listing material: README, registry entry, client configs, plugin manifests and skill.
+- The server is hosted by Clema and is not open source. This repository holds the public listing material for both servers: README, registry entry, client configs, plugin manifests and skill.
+
+---
 
 ## FAQ
 
-**Is it open source?** No. The server is hosted. This repo is MIT-licensed listing material.
+**Is it open source?** No. Both servers are hosted by Clema. This repo is MIT-licensed listing material.
 
-**What does it cost?** See [clema.ai/pricing](https://clema.ai/pricing). The MCP server needs a paid plan; start with a free trial.
+**What does it cost?** The Public Datasource MCP is free and needs no account. The Clema app MCP needs a paid plan; start with a free trial. See [clema.ai/pricing](https://clema.ai/pricing).
 
-**Where is it listed?** The [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=ai.clema) as `ai.clema/mcp`, and MCP directories that import from it.
+**Which one should I connect?** For answers from public federal data, the Public Datasource MCP. If your IR team works its request queue in Clema, the app MCP. Both can be connected side by side.
+
+**Where is it listed?** The app server is in the [official MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=ai.clema) as `ai.clema/mcp`, and in MCP directories that import from it. The Public Datasource MCP is documented at [clema.ai/mcp](https://clema.ai/mcp).
 
 ## Links
 
-- Docs: https://clema.ai/docs/mcp
+- Public Datasource MCP: https://clema.ai/mcp (server landing page: https://public-datasource-mcp.clema.ai/)
+- App server docs: https://clema.ai/docs/mcp
 - Website: https://clema.ai
 - Security: https://clema.ai/security · [SECURITY.md](SECURITY.md)
 - Support: support@clema.ai

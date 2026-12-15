@@ -3,6 +3,10 @@
     "clema": {
       "type": "http",
       "url": "https://mcp.clema.ai/mcp"
+    },
+    "clema-public-data": {
+      "type": "http",
+      "url": "https://public-datasource-mcp.clema.ai/mcp"
     }
   }
 }
