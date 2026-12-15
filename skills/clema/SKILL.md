@@ -9,14 +9,14 @@ Clema is an AI analyst for institutional research (IR) and institutional effecti
 
 | Server | URL | Sign-in | Use it for |
 |---|---|---|---|
-| Public Datasource MCP (`clema-public-data`) | `https://public-datasource-mcp.clema.ai/mcp` | None | Read-only SQL over 12 public datasets |
+| Public Datasource MCP (`clema-public-data`) | `https://public-datasource-mcp.clema.ai/mcp` | None | Read-only SQL over 10 public datasets plus 2 synthetic demo sets |
 | Clema app MCP (`clema`) | `https://mcp.clema.ai/mcp` | OAuth, paid plan | The IR request queue, plus IPEDS and College Scorecard |
 
 For a public-data question, prefer the Public Datasource MCP: it needs no account and covers far more sources. Use the app server for tickets.
 
 ## Public Datasource MCP
 
-If its tools are missing, connect it. Claude Code: `claude mcp add --transport http clema-public-data https://public-datasource-mcp.clema.ai/mcp`. Overview and per-dataset notes: https://clema.ai/mcp and `https://clema.ai/mcp/{dataset}` (for example https://clema.ai/mcp/ipeds).
+If its tools are missing, connect it. Claude Code: `claude mcp add --transport http clema-public-data https://public-datasource-mcp.clema.ai/mcp`. Overview and per-dataset notes: https://clema.ai/mcp, which links one page per public dataset (for example https://clema.ai/mcp/ipeds and https://clema.ai/mcp/college-scorecard).
 
 Workflow:
 
@@ -31,15 +31,16 @@ Rules that prevent wrong answers:
 
 - `synth_private_data` and `scc_cohort` are synthetic demo data. Never present them as facts about a real college or student.
 - Every dictionary schema `<id>_data_dictionary` (`variables`, `value_codes`) is the authority on what a column or code means. Check it rather than guessing.
-- IPEDS: exclude the `cipcode = '99'` grand-total row; CIP 2020 recoded programs, so check `variable_years` before a cross-year CIP series. The latest wave is partial.
-- BLS OEWS: `fact_oews` mixes national, state, metro, industry and ownership rows. Use `v_oews_headline` (or filter `area_code`, `naics_code = '000000'`, `own_code = '1235'`) to avoid double counting. It is one release, wages of incumbents, not projections.
+- IPEDS: in completions, filter `majornum = 1` and exclude the `cipcode = '99'` grand-total row; CIP 2020 recoded programs, so check `variable_years` before a cross-year CIP series. The latest wave is partial.
+- BLS OEWS: `fact_oews` mixes national, state, metro, industry and ownership rows. Use `v_oews_national`, `v_oews_state` or `v_oews_metro` (or filter `area_code`, `naics_code = '000000'`, `own_code = '1235'`) to avoid double counting; `v_oews_headline` still stacks national, state and metro rows. It is one release, wages of incumbents, not projections.
 - EADA: `academic_year_id` is the start year; per-institution enrollment rides on every sport row, so take `max()` per institution-year, never `sum()`.
 - Campus crime counts before 2010 are null. PSEO covers partner institutions only.
+- Wording: completions are graduates or degrees awarded, never students enrolled. PPD programs under the earnings benchmark are "below the benchmark in the published data" (flagged), never "failing". Clery figures are reported incidents on Clery geography, never crime rates or safety rankings. CDR schools "met the published threshold"; FY2020 to FY2022 rates are near zero because of the repayment pause, so use FY2018 for comparisons.
 - Cite the dataset, table and data year in every answer.
 
 ## Clema app MCP
 
-If its tools are missing, connect it. Claude Code: `claude mcp add --transport http clema https://mcp.clema.ai/mcp`. A paid Clema plan is required; new users can start a free trial at https://app.clema.ai/sign-up.
+If its tools are missing, connect it. Claude Code: `claude mcp add --transport http clema https://mcp.clema.ai/mcp`. A paid Clema plan is required; new users can start on the Free plan at https://app.clema.ai/sign-up and upgrade.
 
 ### Data requests (tickets)
 
